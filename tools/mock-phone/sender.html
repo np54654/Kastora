@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kastora mock phone</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    canvas { width: 480px; border: 1px solid #ccc; display: block; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <h1>Mock phone</h1>
+  <button id="stop" type="button">Stop casting</button>
+  <canvas id="screen" width="1280" height="720"></canvas>
+  <pre id="log"></pre>
+  <script>
+    const canvas = document.getElementById('screen');
+    const context = canvas.getContext('2d');
+    const log = (line) => { document.getElementById('log').textContent += line + '\n'; };
+    let frames = 0;
+
+    // A timer, not requestAnimationFrame, so frames keep flowing in a background tab.
+    setInterval(() => {
+      frames += 1;
+      context.fillStyle = '#10365f';
+      context.fillRect(0, 0, 1280, 720);
+      context.fillStyle = '#fff';
+      context.font = 'bold 90px Arial';
+      context.fillText('Kastora test picture', 190, 320);
+      context.fillText(new Date().toISOString().slice(11, 23), 360, 450);
+      context.fillRect((frames * 12) % 1280, 600, 60, 60);
+    }, 33);
+
+    const socket = new WebSocket(`ws://${location.host}/ws-phone`);
+    const send = (message) => socket.send(JSON.stringify(message));
+    let peer = null;
+    let jpegTimer = null;
+    let queued = [];
+    let lastStats = 0;
+
+    function reset() {
+      clearInterval(jpegTimer);
+      if (peer) peer.close();
+      peer = null;
+      queued = [];
+    }
+
+    async function startPeer() {
+      peer = new RTCPeerConnection({ iceServers: [] });
+      const stream = canvas.captureStream(30);
+      stream.getTracks().forEach((track) => peer.addTrack(track, stream));
+      peer.onicecandidate = ({ candidate }) => {
+        if (candidate) send({ type: 'candidate', ...candidate.toJSON() });
+      };
+      peer.onconnectionstatechange = () => log(`peer: ${peer.connectionState}`);
+      await peer.setLocalDescription(await peer.createOffer());
+      send({ type: 'offer', sdp: peer.localDescription.sdp });
+    }
+
+    socket.onopen = () => log('connected to mock server');
+    socket.onmessage = async ({ data }) => {
+      const message = JSON.parse(data);
+      if (message.type === 'viewer-joined') {
+        reset();
+        log(`viewer joined (${message.transport})`);
+        if (message.transport === 'webrtc') {
+          await startPeer();
+        } else {
+          jpegTimer = setInterval(() => canvas.toBlob(
+            (blob) => blob && socket.send(blob), 'image/jpeg', 0.7), 100);
+        }
+      } else if (message.type === 'answer') {
+        await peer.setRemoteDescription({ type: 'answer', sdp: message.sdp });
+        for (const candidate of queued) await peer.addIceCandidate(candidate);
+        queued = [];
+      } else if (message.type === 'candidate') {
+        if (peer?.remoteDescription) await peer.addIceCandidate(message);
+        else queued.push(message);
+      } else if (message.type === 'stats') {
+        if (Date.now() - lastStats > 3000) {
+          lastStats = Date.now();
+          log(`stats: ${message.latencyMs} ms ${message.width}x${message.height} ${message.fps} fps`);
+        }
+      } else if (message.type === 'viewer-left') {
+        reset();
+        log('viewer left');
+      }
+    };
+    document.getElementById('stop').onclick = () => { send({ type: 'stop' }); reset(); };
+  </script>
+</body>
+</html>

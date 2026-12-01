@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mock-phone",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/mock-phone/server.mjs", "--port", "8787"],
+      "port": 8787
+    }
+  ]
+}

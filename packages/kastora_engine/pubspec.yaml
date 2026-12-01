@@ -1,0 +1,21 @@
+name: kastora_engine
+description: Native screen capture, local streaming and external display support for Kastora.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.kastora.engine
+        pluginClass: KastoraEnginePlugin
+      ios:
+        pluginClass: KastoraEnginePlugin

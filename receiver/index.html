@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kastora Receiver</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/receiver.css">
+</head>
+<body>
+  <video id="video" autoplay playsinline class="hidden"></video>
+  <img id="mjpeg" alt="" class="hidden">
+
+  <main id="join">
+    <h1>Kastora</h1>
+    <p>Enter the 4-digit PIN shown on the phone</p>
+    <div id="pin" aria-live="polite">____</div>
+    <div id="keypad">
+      <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+      <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+      <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+      <button data-key="del">Delete</button><button data-key="0">0</button><button data-key="go">Connect</button>
+    </div>
+    <p id="message" role="status"></p>
+  </main>
+
+  <div id="hud" class="hidden">
+    <span id="info">Connecting…</span>
+    <button id="sound" type="button">Sound on</button>
+    <button id="fill" type="button">Fill screen</button>
+    <button id="leave" type="button">Disconnect</button>
+  </div>
+
+  <script src="/receiver.js"></script>
+</body>
+</html>

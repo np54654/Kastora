@@ -1,0 +1,21 @@
+name: kastora
+description: Mirror your phone to a TV over HDMI, Wi-Fi or hotspot.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  kastora_engine:
+    path: packages/kastora_engine
+  qr_flutter: ^4.1.0
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

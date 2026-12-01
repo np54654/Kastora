@@ -1,0 +1,38 @@
+group "com.kastora.engine"
+version "0.1.0"
+
+// Kotlin is built into the Android Gradle plugin; do not apply kotlin-android.
+apply plugin: "com.android.library"
+
+android {
+    namespace "com.kastora.engine"
+    compileSdk 36
+
+    defaultConfig {
+        // AudioPlaybackCapture (internal audio) starts at API 29.
+        minSdk 29
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += "src/main/kotlin"
+            // The TV receiver page is shared with iOS and the mock phone.
+            assets.srcDirs += "../../../receiver"
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    implementation "io.github.webrtc-sdk:android:150.7871.09"
+}
