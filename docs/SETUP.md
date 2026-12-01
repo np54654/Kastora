@@ -17,6 +17,14 @@ flutter run
 
 To build an installable file: `flutter build apk --debug`, which writes `build/app/outputs/flutter-apk/app-debug.apk`.
 
+For smaller release builds, one per processor type:
+
+```bash
+flutter build apk --release --split-per-abi
+```
+
+Most phones need `app-arm64-v8a-release.apk`. Release builds are still signed with the debug key; set up your own signing config before publishing. They are also code-shrunk, so cast once from a release build after changing the WebRTC version (see `packages/kastora_engine/android/consumer-rules.pro`).
+
 ## 2. iOS
 
 Generate the iOS shell first. This keeps the existing `ios/KastoraBroadcast/` files:
